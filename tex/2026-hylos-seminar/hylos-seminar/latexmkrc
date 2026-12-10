@@ -1,0 +1,6 @@
+# Read by latexmk, so also by LaTeX Workshop's default recipe (latexmk -pdf).
+# The deck needs LuaLaTeX (unicode-math: \lBrack, \rBrack): -pdf runs $pdflatex,
+# so point it at lualatex.
+$pdflatex = 'lualatex %O %S';
+# dcptalk.sty and its images are in ../template
+ensure_path('TEXINPUTS', '../template//');

@@ -262,7 +262,7 @@
 \end{frame*}
 
 \begin{frame*}[vertical-alignment = top]
-  \frametitle{Uniqueness and the Laws}
+  \frametitle{Uniqueness and Hylo Laws}
   \vspace*{3mm}
   \rocqblock{hylo-laws.v}
   \begin{onlyenv}<2->
@@ -297,7 +297,7 @@
 \end{frame*}
 
 \begin{frame*}
-  \frametitle{Initial Algebras, from Recursive Coalgebras}
+  \frametitle{Initial Algebras from Recursive Coalgebras}
   \rocqblock{initial.v}
   \simplified
   \begin{itemize}
@@ -314,34 +314,31 @@
   \frametitle{No Axioms}
   \outblock{assumptions.txt}
   \begin{itemize}
-    \item Laws and calculations: closed. Machine integers: Rocq's
-      primitive \code{int}, extracted to \code{Uint63}.
-    \item<2-> \textbf{Why?} K and function extensionality are harmless on
-      their own. But low-level targets may need axioms of their own, not
-      yet known: an axiom-free base leaves room for them.
+    \item Machine integers: Rocq's primitive \code{int}, extracted to
+      \code{Uint63}.
+    \item<2-> \textbf{Why?} K and function extensionality are consistent with
+    Rocq's core logic.  But low-level targets may need axioms of their own, not
+    yet known: remaining axiom-free gives more flexibility.
   \end{itemize}
   \speakernote{Print Assumptions \\ Q: why avoid consistent axioms? Future
       combinations}
 \end{frame*}
 
 \begin{frame}
-  \frametitle{Generic for the Proofs, Clean for the Code}
+  \frametitle{Design Decisions}
   \begin{center}
     \footnotesize
     \renewcommand\arraystretch{1.3}
     \begin{tabular}{@{}>{\raggedright}p{36mm}>{\raggedright}p{50mm}
       >{\raggedright}p{28mm}>{\raggedright\arraybackslash}p{30mm}@{}}
-      \textbf{Definition} & \textbf{Why} & \textbf{Naive extraction} &
+      \textbf{Definition} & \textbf{Reasons} & \textbf{Naive extraction} &
         \textbf{Final code} \\ \hline
       one type of positions, a \code{bool} check & no axiom K & no
         \code{Obj.magic} & plain types \\
       \code{RecF} & induction per position & erased & erased \\
       setoids & no function extensionality & dictionaries & inlined
         (\code{finished}) \\
-      one generic \code{hylo} & laws proved \textbf{once}, for every
-        container and recursive coalgebra & a record per call & inlined
-        (\code{finished}) \\
-      children as a function & one \code{fmap} for every container & a
+      container children as a function & one \code{fmap} for every container & a
         closure per call & CPS coalgebras \\
     \end{tabular}
   \end{center}
@@ -351,6 +348,4 @@
     \item<3-> Its run-time cost is removed \textbf{after} calculating, in
       Rocq, and proved correct (Part III).
   \end{itemize}
-  \speakernote{Generic: the only way to prove laws once \\ Cost: naive
-      extraction only; gone in Part III}
 \end{frame}

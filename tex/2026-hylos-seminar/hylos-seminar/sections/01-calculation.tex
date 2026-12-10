@@ -13,8 +13,7 @@
         1986 and 1987: Meertens and Bird, laws for lists. 1990 and 1991:
         Malcolm, and Meijer, Fokkinga and Paterson, laws for every data
         type. 1997: Bird and de Moor, the book Algebra of Programming. 2015:
-        Hinze, Wu and Gibbons, one scheme behind them all. Forthcoming:
-        Gibbons, Patterns in Functional Programming.},
+        Hinze, Wu and Gibbons, one scheme behind them all.},
       ev/.style = {box, font = \footnotesize, text width = 30mm,
         align = center, execute at begin node = {\hyphenpenalty = 10000}},
       yr/.style = {font = \footnotesize\bfseries, inner sep = 1pt}]
@@ -22,18 +21,16 @@
       % \s = 1: event above the line, year below; \s = -1: the other way
       % each box: who and what, then a short citation (\tlcite)
       \foreach \x/\y/\s/\t [count = \i] in {
-          0.65/1978/1/{\textbf{Backus}: ``an algebra of programs''
+          0.6/1978/1/{\textbf{Backus}: ``an algebra of programs''
             \tlcite{CACM 1978}},
-          3.15/1986--87/-1/{\textbf{Meertens}, \textbf{Bird}: laws for
+          3.8/1986--87/-1/{\textbf{Meertens}, \textbf{Bird}: laws for
             lists \tlcite{CWI'86; NATO ASI'87}},
-          5.65/1990--91/1/{\textbf{Malcolm}; \textbf{Meijer} et al.: laws
+          7.0/1990--91/1/{\textbf{Malcolm}; \textbf{Meijer} et al.: laws
             for every data type \tlcite{SCP 1990; FPCA 1991}},
-          8.15/1997/-1/{\textbf{Bird}, \textbf{de Moor}: \emph{Algebra of
+          10.2/1997/-1/{\textbf{Bird}, \textbf{de Moor}: \emph{Algebra of
             Programming} \tlcite{Prentice Hall 1997}},
-          10.65/2015/1/{\textbf{Hinze}, \textbf{Wu}, \textbf{Gibbons}: one
-            scheme behind them all \tlcite{POPL 2015}},
-          13.15/2027/-1/{\textbf{Gibbons}: \emph{Patterns in Functional
-            Programming} \tlcite{CUP, forthcoming}}} {
+          13.4/2015/1/{\textbf{Hinze}, \textbf{Wu}, \textbf{Gibbons}: one
+            scheme behind them all \tlcite{POPL 2015}}} {
         \ifnum\s=1 \def\ea{south}\def\ya{north}%
         \else \def\ea{north}\def\ya{south}\fi
         \fill[accent] (\x, 0) circle (1.2mm);
@@ -56,9 +53,8 @@
     G. Malcolm. \textbf{Data Structures and Program Transformation}. SCP 1990. \rfsep
     E. Meijer, M. Fokkinga, R. Paterson. \textbf{Functional Programming with Bananas, Lenses, Envelopes and Barbed Wire}. FPCA 1991. \rfsep
     R. Bird, O. de Moor. \textbf{Algebra of Programming}. Prentice Hall, 1997. \rfsep
-    R. Hinze, N. Wu, J. Gibbons. \textbf{Conjugate Hylomorphisms, or: The Mother of All Structured Recursion Schemes}. POPL 2015. \rfsep
-    J. Gibbons. \textbf{Patterns in Functional Programming}. CUP, forthcoming (2027).}
-  \speakernote{Backus 1978 to Gibbons 2027 \\ Quote: Backus, Turing lecture}
+    R. Hinze, N. Wu, J. Gibbons. \textbf{Conjugate Hylomorphisms, or: The Mother of All Structured Recursion Schemes}. POPL 2015.}
+  \speakernote{Backus 1978 to Hinze, Wu, Gibbons 2015 \\ Quote: Backus, Turing lecture}
 \end{frame}
 
 \begin{frame}
@@ -100,7 +96,6 @@
     \end{tikzcd}
   \]
   \[ h \circ a = b \circ F\,h \implies h \circ \cata{a} = \cata{b} \]
-  Two traversals become one, if the \textbf{side condition} holds.
   \speakernote{Side condition: h an algebra morphism \\ Proof: outer
       rectangle commutes; uniqueness}
 \end{frame}
@@ -117,7 +112,8 @@
     \qquad
     \hylo{a}{c} = a \circ F\,\hylo{a}{c} \circ c
   \]
-  \hsblock[before upper = {\fvset{fontsize = \footnotesize}}]{hylo-qsort.hs}
+  \hsblock[before upper = {\fvset{fontsize = \footnotesize,
+    baselinestretch = 0.92}}]{hylo-qsort.hs}
   \speakernote{c divides, a conquers \\ Names as in the library: merge,
       split}
 \end{frame*}
@@ -174,7 +170,7 @@
 \end{frame}
 
 \begin{frame}
-  \frametitle{Recursive Coalgebras and Their Laws}
+  \frametitle{Recursive Coalgebras and Hylomorphism Laws}
   $c$ \emph{recursive}: a unique solution $\hylo{a}{c}$ for every $a$.
   \[
     \begin{tikzcd}[alt={Left fusion: f after the hylo of a and c equals the
@@ -211,18 +207,9 @@
   \vspace*{4mm}
   \hsblock{qsort-calc.hs}
   \begin{onlyenv}<2->
-    The \textbf{side condition} of this fusion, checked here only
-    \textbf{by hand}:
+    \textbf{Side condition}:
     \hsblock{qsort-side.hs}
   \end{onlyenv}
-  \par
-  \begin{onlyenv}<3->
-    \begin{center}
-      Two passes and a temporary list $\Longrightarrow$ \textbf{one pass},
-      doubling each pivot.
-    \end{center}
-  \end{onlyenv}
-  \par
   \speakernote{Spec: sort, then double \\ Side condition by hand; in Rocq,
       Part III}
 \end{frame*}
@@ -243,29 +230,31 @@
       heads: a loop}
 \end{frame*}
 
-\begin{frame*}[vertical-alignment = top]
-  \frametitle{The Third Homomorphism Theorem}
-  \vspace*{3mm}
-  \textbf{Theorem.} If $h$ is both leftwards and rightwards,
-  \[ h\,(x : xs) = x \oplus h\,xs \qquad\text{and}\qquad
-     h\,(xs \mathbin{+\!\!+} [x]) = h\,xs \otimes x, \]
-  then $h$ is a list homomorphism, with
-  \hsblock{third-combiner.hs}
-  \begin{itemize}
-    \item<2-> A loop from the left remembers only $h\,xs$; one from the
-      right only $h\,ys$. So $h\,(xs \mathbin{+\!\!+} ys)$ depends only on
-      both.
-    \item<3-> Insertion sort, from either side $\Longrightarrow$ mergesort,
-      by calculation.
-    \item<4-> Combiners derived automatically: weak right inverses (Morita
-      et al.); synthesised for loops (Farzan and Nicolet).
-  \end{itemize}
-  \slideref{J. Gibbons. \textbf{The Third Homomorphism Theorem}. JFP 1996. (Conjectured by Bird, proved by Meertens, 1989.) \rfsep
-    K. Morita et al. \textbf{Automatic Inversion Generates Divide-and-Conquer Parallel Programs}. PLDI 2007. \rfsep
-    A. Farzan, V. Nicolet. \textbf{Synthesis of Divide and Conquer Parallelism for Loops}. PLDI 2017.}
-  \speakernote{Two sequential programs agree: a parallel one exists \\ g:
-      a right inverse of h}
-\end{frame*}
+% The Third Homomorphism Theorem: commented out (too much for this talk);
+% uncomment to restore.
+% \begin{frame*}[vertical-alignment = top]
+%   \frametitle{The Third Homomorphism Theorem}
+%   \vspace*{3mm}
+%   \textbf{Theorem.} If $h$ is both leftwards and rightwards,
+%   \[ h\,(x : xs) = x \oplus h\,xs \qquad\text{and}\qquad
+%      h\,(xs \mathbin{+\!\!+} [x]) = h\,xs \otimes x, \]
+%   then $h$ is a list homomorphism, with
+%   \hsblock{third-combiner.hs}
+%   \begin{itemize}
+%     \item<2-> A loop from the left remembers only $h\,xs$; one from the
+%       right only $h\,ys$. So $h\,(xs \mathbin{+\!\!+} ys)$ depends only on
+%       both.
+%     \item<3-> Insertion sort, from either side $\Longrightarrow$ mergesort,
+%       by calculation.
+%     \item<4-> Combiners derived automatically: weak right inverses (Morita
+%       et al.); synthesised for loops (Farzan and Nicolet).
+%   \end{itemize}
+%   \slideref{J. Gibbons. \textbf{The Third Homomorphism Theorem}. JFP 1996. (Conjectured by Bird, proved by Meertens, 1989.) \rfsep
+%     K. Morita et al. \textbf{Automatic Inversion Generates Divide-and-Conquer Parallel Programs}. PLDI 2007. \rfsep
+%     A. Farzan, V. Nicolet. \textbf{Synthesis of Divide and Conquer Parallelism for Loops}. PLDI 2017.}
+%   \speakernote{Two sequential programs agree: a parallel one exists \\ g:
+%       a right inverse of h}
+% \end{frame*}
 
 \begin{frame*}[vertical-alignment = top]
   \frametitle{One Specification, Many Parallel Programs}

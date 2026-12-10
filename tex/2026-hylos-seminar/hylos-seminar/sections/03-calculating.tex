@@ -11,8 +11,6 @@
   \rocqblock{qsort-derive.v}
   \ocamlblock{qsort-extr.ml}
   \begin{itemize}
-    \item \code{qsort} starts as an unknown; the rewrites build it;
-      \code{finished} fills it in, reduced for extraction.
     \item \code{qsort} is transparent: it extracts. \code{qsort\_calc} is
       the (opaque) proof.
   \end{itemize}
@@ -22,7 +20,6 @@
 \begin{frame*}[vertical-alignment = top]
   \frametitle{Fusing a Map into Quicksort}
   \vspace*{3mm}
-  The side condition of Part I, proved once:
   \rocqblock{map-merge.v}
   \begin{onlyenv}<2>
     \rocqblock{qsort2-derive.v}
@@ -59,7 +56,7 @@
 \end{frame*}
 
 \begin{frame*}[vertical-alignment = top]
-  \frametitle{A False Side Condition, Caught}
+  \frametitle{A False Side Condition}
   \vspace*{4.5mm}
   Specification: \code{cata merge \textbackslash o rana tsplit
   \textbackslash o Lmap negate}. Fusion moves the map into the coalgebra:
@@ -86,7 +83,7 @@
 \end{frame*}
 
 \begin{frame*}
-  \frametitle{Generic Code Is Not Clean Code}
+  \frametitle{The Need for Inlining}
   Extracting the unreduced \code{hylo merge tsplit}:
   \ocamlblock{raw-extr.ml}
   \callout<2->{12,5.85}{dictionaries at run time}{dict}
@@ -103,8 +100,8 @@
   \vspace*{3mm}
   \ocamlblock[before upper = {\fvset{fontsize = \scriptsize}}]{itp-qsort.ml}
   \begin{uncoverenv}<2->
-    ITP 2025's code, verbatim. The generic \code{hylo}, with $c$
-    inlined, is a case of a case:
+    ITP 2025's code. The generic \code{hylo}, with $c$
+    inlined:
     \[
       \hylo{a}{c}\,x \;=\; \mathbf{case}\;
         \underbrace{\bigl(\mathbf{case}\;x\;\mathbf{of}\;
@@ -144,11 +141,11 @@
     \end{array}
   \]
   \begin{uncoverenv}<2->
-    \textbf{Lemma} (CPS law). $\cps{c}_R\,x\,k = k\,(c\,x)\,\op{refl}$.
+    \textbf{Lemma} (CPS). $\cps{c}_R\,x\,k = k\,(c\,x)\,\op{refl}$.
   \end{uncoverenv}
   \begin{itemize}
-    \item<3-> Built by a tactic, \code{cps\_from\_coalg} (each case becomes
-      a \code{convoy}); the law by \code{cps\_law}.
+    \item<3-> Definition built by tactic \code{cps\_from\_coalg} (each case becomes
+      a \code{convoy}), and the proof by tactic \code{cps\_lemma}.
   \end{itemize}
   \speakernote{c, with the continuation pushed into every branch \\ E: the
       layer is c x, from the branch equations}
@@ -353,7 +350,7 @@
 \end{frame*}
 
 \begin{frame*}[vertical-alignment = top]
-  \frametitle{Knapsack: What Comes Out}
+  \frametitle{Knapsack: Extracted Code}
   \vspace*{5mm}
   \begin{onlyenv}<1>
     \ocamlblock[before upper = {\fvset{fontsize = \scriptsize,
@@ -405,7 +402,6 @@
   \end{onlyenv}
   \begin{onlyenv}<2>
     \ocamlblock{mss.ml}
-    Bird's calculation, from cubic to linear, machine-checked.
   \end{onlyenv}
   \par
   \speakernote{Each step a library law \\ Horner: max-plus semiring \\ Scan,

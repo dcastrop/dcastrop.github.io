@@ -3,10 +3,12 @@ hylo a c = a . fmap (hylo a c) . c
 
 data TreeF x = Leaf | Node x Int x  deriving Functor   -- one layer
 
-split []      = Leaf                                   -- coalgebra
+split :: [Int] -> TreeF [Int]                          -- coalgebra
+split []      = Leaf
 split (p : t) = Node [x | x <- t, x < p] p [x | x <- t, x >= p]
 
-merge Leaf         = []                                -- algebra
+merge :: TreeF [Int] -> [Int]                          -- algebra
+merge Leaf         = []
 merge (Node l p r) = l ++ [p] ++ r
 
 qsort = hylo merge split
