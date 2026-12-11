@@ -171,11 +171,11 @@ Section Calculation.
     as knapsack_arr_calc.
   Proof.
     unfold knapsack_naive.
-    (* Memoise: the subproblems are read from a table *)
+    (* Memoise *)
     erewrite reenumerate.
-    (* The table of a count-down is built by a loop *)
+    (* table of a count-down is built by a loop *)
     erewrite dyna_loop.
-    (* The loop's step, its first entry, and the algebra on the table *)
+    (* loop's step, its first entry, and the algebra on the table *)
     2: exact knap_step_calc.
     2: exact knap_base.
     2: exact knap_look.
@@ -184,13 +184,12 @@ Section Calculation.
 End Calculation.
 
 (* ------------------------------------------------------------------ *)
-(* What comes out, what it depends on, and a run                       *)
+(* Extraction                       *)
 
 Extraction knap_step.
 Extraction knapsack_arr.
 Print Assumptions knapsack_arr_calc.
 
-(* Items (weight, value); the best value for capacity 10 *)
 Definition items := ((2, 3) :: (3, 4) :: (4, 6) :: (5, 7) :: nil)%uint63.
 Eval vm_compute in knapsack_arr items 10%uint63.
 Eval vm_compute in knapsack_naive items 10%uint63.

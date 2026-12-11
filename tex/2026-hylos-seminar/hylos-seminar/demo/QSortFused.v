@@ -1,8 +1,3 @@
-(* Demo: sort-then-double (quicksort with a map fused in), calculated in
-   Rocq and extracted. Slides: "Fusing a Map into Quicksort", "Quicksort,
-   Step by Step", "A False Side Condition", "Quicksort in CPS".
-   The definitions are those of the library's examples/QSort.v.
-   Step through it in VS Code (VsRocq); see README.md. *)
 Set Warnings "-bad-template-constraint,-deprecated-transitive-library-file".
 Generalizable All Variables.
 Set Implicit Arguments.
@@ -36,7 +31,7 @@ Definition c_split (x : list int) : App (TreeF unit int) (list int) :=
 Arguments c_split x /.
 Close Scope uint63_scope.
 
-(* Termination, once for this coalgebra: the pieces are shorter *)
+(* Termination *)
 Lemma split_fin : respects_relation c_split (@length int) lt.
 Proof.
   intros [|h t] p; simpl in *; try (apply (dom_leaf _ p)).
@@ -48,7 +43,7 @@ Definition tsplit : RCoalg (TreeF unit int) (list int)
   := mk_wf_coalg wf_lt split_fin.
 
 (* ------------------------------------------------------------------ *)
-(* 2. Doubling, and the fusion law it needs                            *)
+(* 2. Doubling *)
 
 Definition Lmap {A B} (f : A ~> B) (x : list A) : list B := List.map f x.
 
@@ -84,35 +79,28 @@ Qed.
 #[local] Hint Unfold times_two : unfold_code.
 
 (* ------------------------------------------------------------------ *)
-(* 3. The calculation: step through it, one rewrite at a time          *)
+(* 3. calculation *)
 
 Derive qsort_times_two
   in (Lmap times_two \o cata merge \o rana tsplit =e morph_of qsort_times_two)
   as qsort_times_two_calc.
 Proof.
-  (* A wrong step is rejected: deforest needs an unfold next to a fold.
-     Live: delete [Fail] to show the error. *)
-  Fail rewrite deforest.
-  (* Doubling moves into the algebra (fusion) *)
   rewrite map_merge_fusion.
-  (* The tree between the unfold and the fold disappears *)
   rewrite hylo_ana, deforest by apply l_out_in.
-  (* A continuation-passing coalgebra: no closures in the code *)
   rewrite <- (hylo_cps_hylo _ tsplit_k).
   finished.
 Qed.
 
 (* ------------------------------------------------------------------ *)
-(* 4. What comes out, and what it depends on                           *)
+(* 4. Extraction *)
 
 Extraction qsort_times_two.
 Print Assumptions qsort_times_two_calc.
 
-(* Run it *)
 Eval vm_compute in qsort_times_two (7 :: 1 :: 8 :: 2 :: 10 :: 8 :: 1 :: nil)%uint63.
 
-(* ------------------------------------------------------------------ *)
-(* 5. A law with a false side condition: Rocq leaves it as a goal      *)
+(* ------------------------------------------------------------------
+(* 5. *)
 
 Open Scope uint63_scope.
 Definition negate (x : int) : int := 0 - x.
@@ -124,13 +112,6 @@ Derive qsort_negate
   as qsort_negate_calc.
 Proof.
   rewrite hylo_cata, hylo_ana, deforest by apply l_out_in.
-  (* Fuse the negation into the divide step, choosing the new divide step
-     (h2) wrongly: tsplit itself, as if negating changed nothing. Goal 1
-     would make the program plain quicksort: the negation silently lost.
-     Goal 2, the side condition for this choice, is false (negating changes
-     the pivot and flips the order the partition uses), so this calculation
-     can never be finished. The right h2 negates the pivot and compares
-     negated values. *)
   rewrite (@hylo_fusion_r _ _ _ _ _ _ _ _ _ _ tsplit merge tsplit (Lmap negate)).
   Show 2.
-Abort.
+Abort. *)
