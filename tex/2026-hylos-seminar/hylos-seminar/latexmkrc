@@ -1,6 +1,26 @@
 # Read by latexmk, so also by LaTeX Workshop's default recipe (latexmk -pdf).
 # The deck needs LuaLaTeX (unicode-math: \lBrack, \rBrack): -pdf runs $pdflatex,
-# so point it at lualatex.
-$pdflatex = 'lualatex %O %S';
+# so point it at lualatex, through the check below.
+$pdflatex = 'internal lualatex_checked %O %S';
 # dcptalk.sty and its images are in ../template
 ensure_path('TEXINPUTS', '../template//');
+
+# Tagging writes the MathML of every formula to main-luamml-mathml.html and
+# reads it back on the next run. A run stopped partway (LaTeX Workshop stops
+# a build when the file is saved again) leaves it truncated, and every later
+# run then fails at \begin{document}. Remove it if it does not end with
+# </html>: the next run writes it again.
+sub lualatex_checked {
+  my $dir = $aux_dir || '.';
+  for my $f (glob("$dir/*-luamml-mathml.html")) {
+    open(my $fh, '<', $f) or next;
+    local $/;
+    my $s = <$fh>;
+    close $fh;
+    if ($s !~ m{</html>\s*\z}) {
+      unlink $f;
+      print "latexmkrc: removed truncated $f\n";
+    }
+  }
+  return system('lualatex', @_);
+}

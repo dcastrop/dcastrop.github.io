@@ -1,5 +1,6 @@
-% Part I, program calculation: ~13 min. Recursion schemes, their laws, a
-% calculation by hand, homomorphisms, and our ICFP 2016 work
+% Part I, program calculation: ~13 min. Folds and unfolds, hylomorphisms
+% (quicksort, its call tree), the laws, a calculation by hand, the cut as a
+% scheduling decision, and our ICFP 2016 work
 \partframe{Part I}{Program Calculation}
 
 \begin{frame}[vertical-alignment = top]
@@ -58,7 +59,7 @@
 \end{frame}
 
 \begin{frame}
-  \frametitle{Initial Algebras and Catamorphisms}
+  \frametitle{Catamorphisms and Anamorphisms}
   \[ \List\,A \;\cong\; 1 + A \times \List\,A \;=\; F\,(\List\,A)
      \qquad \inn = [\op{nil}, \op{cons}] : F\,(\List\,A) \to \List\,A \]
   \[
@@ -73,32 +74,37 @@
     f = \cata{a} \iff f \circ \inn = a \circ F\,f
   \]
   \begin{itemize}
-    \item An $F$-algebra $a : F\,B \to B$; the fold $\cata{a}$ is the
+    \item An $F$-algebra $a : F\,B \to B$; the fold, or \emph{catamorphism}, $\cata{a}$ is the
       \emph{unique} algebra morphism out of $(\mu F, \inn)$.
     \item For lists, $\cata{[\op{base}, \op{step}]} = \op{foldr}\;
       \op{step}\; \op{base}$.
+    \item Dually, a coalgebra $c : A \to F\,A$ gives the unfold, or \emph{anamorphism},
+      $\ana{c} : A \to \nu F$.
   \end{itemize}
-  \speakernote{Universal property: every law below is uniqueness \\ F f:
-      fmap, recursive positions only}
+  \speakernote{Universal property: every law is uniqueness \\ F f: fmap,
+      recursive positions only \\ Unfold: the dual}
 \end{frame}
 
-\begin{frame}
-  \frametitle{Fusion}
-  \[
-    \begin{tikzcd}[alt={Two commuting squares side by side. Left: the fold
-        of a from mu F to B. Right: h from B to C, with F h on top and
-        algebras a and b. The outer rectangle shows h after the fold of a
-        equals the fold of b.}]
-      F\,\mu F \arrow[r, "F\,\cata{a}"] \arrow[d, "\inn"'] \& F\,B
-        \arrow[r, "F\,h"] \arrow[d, "a"] \& F\,C \arrow[d, "b"] \\
-      \mu F \arrow[r, "\cata{a}"'] \arrow[rr, bend right = 30,
-        "\cata{b}"', dashed] \& B \arrow[r, "h"'] \& C
-    \end{tikzcd}
-  \]
-  \[ h \circ a = b \circ F\,h \implies h \circ \cata{a} = \cata{b} \]
-  \speakernote{Side condition: h an algebra morphism \\ Proof: outer
-      rectangle commutes; uniqueness}
-\end{frame}
+% Fusion for folds: commented out (a special case of fusion, left, on the
+% frame "Recursive Coalgebras and Hylomorphism Laws", which has its
+% diagram); uncomment to restore.
+% \begin{frame}
+%   \frametitle{Fusion}
+%   \[
+%     \begin{tikzcd}[alt={Two commuting squares side by side. Left: the fold
+%         of a from mu F to B. Right: h from B to C, with F h on top and
+%         algebras a and b. The outer rectangle shows h after the fold of a
+%         equals the fold of b.}]
+%       F\,\mu F \arrow[r, "F\,\cata{a}"] \arrow[d, "\inn"'] \& F\,B
+%         \arrow[r, "F\,h"] \arrow[d, "a"] \& F\,C \arrow[d, "b"] \\
+%       \mu F \arrow[r, "\cata{a}"'] \arrow[rr, bend right = 30,
+%         "\cata{b}"', dashed] \& B \arrow[r, "h"'] \& C
+%     \end{tikzcd}
+%   \]
+%   \[ h \circ a = b \circ F\,h \implies h \circ \cata{a} = \cata{b} \]
+%   \speakernote{Side condition: h an algebra morphism \\ Proof: outer
+%       rectangle commutes; uniqueness}
+% \end{frame}
 
 \begin{frame*}[vertical-alignment = top]
   \frametitle{Hylomorphisms: Divide and Conquer}
@@ -114,8 +120,8 @@
   \]
   \hsblock[before upper = {\fvset{fontsize = \footnotesize,
     baselinestretch = 0.92}}]{hylo-qsort.hs}
-  \speakernote{c divides, a conquers \\ Names as in the library: merge,
-      split}
+  \speakernote{c divides, a conquers \\ In the Rocq library: tsplit,
+      merge (here split, join)}
 \end{frame*}
 
 \begin{frame}[vertical-alignment = top]
@@ -128,7 +134,7 @@
         and Node 4, for 4, 5. Node 1 has children Leaf and Node 2; Node 4
         has children Leaf and Node 5; Node 2 and Node 5 have two Leaf
         children each. The coalgebra split builds the tree from the root
-        down; the algebra merge folds it from the leaves up.},
+        down; the algebra join folds it from the leaves up.},
       level distance = 8.5mm,
       level 1/.style = {sibling distance = 52mm},
       level 2/.style = {sibling distance = 26mm},
@@ -157,7 +163,7 @@
       \draw[->, very thick, accent] (-6.0, 0.2) -- node[left, draw = none,
         fill = none, note, text = accent] {$\ana{\code{split}}$} (-6.0, -2.8);
       \draw[->, very thick, accent2] (6.0, -2.8) -- node[right, draw = none,
-        fill = none, note] {$\cata{\code{merge}}$} (6.0, 0.2);
+        fill = none, note] {$\cata{\code{join}}$} (6.0, 0.2);
     \end{tikzpicture}
   \end{center}
   \begin{itemize}
@@ -169,21 +175,54 @@
   \speakernote{Unfold builds it, fold consumes it \\ hylo: never built}
 \end{frame}
 
+\begin{frame}[vertical-alignment = top]
+  \frametitle{Hylomorphisms Generalise the Other Schemes}
+  \vspace*{7mm}
+  {\centering\small
+    \begin{tabular}{@{}lll@{}}
+      \textbf{Scheme} & \textbf{Example} & \textbf{As a hylomorphism} \\
+      \hline
+      \rule{0pt}{2.6ex}%
+      Fold (catamorphism) & \code{sum}, \code{length} & $\cata{a} = \hylo{a}{\out}$ \\
+      Unfold (anamorphism) & \code{split} into a tree & $\ana{c} = \hylo{\inn}{c}$, for
+        recursive $c$ \\
+      Paramorphism & factorial & $\hylo{a}{F\,\langle \op{id}, \op{id}
+        \rangle \circ \out}$, over $G\,X = F\,(\mu F \times X)$ \\
+      \hline
+      \rule{0pt}{2.6ex}%
+      Accumulation & \code{reverse} with an accumulator & conjugate
+        hylomorphism (currying) \\
+      Mutual recursion & \code{even}, \code{odd} & conjugate hylomorphism
+        (pairing) \\
+      Course-of-values & Fibonacci & conjugate hylomorphism (cofree
+        comonad) \\
+      Dynamic programming & knapsack (Part III) & conjugate hylomorphism
+        (memo table) \\
+    \end{tabular}\par}
+  \medskip
+  Hinze, Wu and Gibbons show that each scheme in the second group is a
+  hylomorphism after a change of category, given by an adjunction.
+  \slideref{R. Hinze, N. Wu, J. Gibbons. \textbf{Conjugate Hylomorphisms, or: The Mother of All Structured Recursion Schemes}. POPL 2015.}
+  \speakernote{Fold: coalgebra out; unfold: algebra in \\ The rest: an
+      adjunction away (B1) \\ So: laws once, for hylos}
+\end{frame}
+
 \begin{frame}
   \frametitle{Recursive Coalgebras and Hylomorphism Laws}
   $c$ \emph{recursive}: a unique solution $\hylo{a}{c}$ for every $a$.
+  E.g.\ \code{split}: the sublists are shorter, so every call tree is
+  \textbf{finite}.
   \[
-    \begin{tikzcd}[alt={Left fusion: f after the hylo of a and c equals the
-        hylo of a prime and c.}]
-      A \arrow[r, "\hylo{a}{c}"] \arrow[rd, "\hylo{a'}{c}"', dashed] \& B
-        \arrow[d, "f"] \\
-      \& C
-    \end{tikzcd}
-    \quad
-    \begin{tikzcd}[alt={Deforestation: the unfold of c into mu F followed
-        by the fold of b equals the hylo of b and c.}]
-      A \arrow[r, "\ana{c}"] \arrow[rr, bend right = 30, "\hylo{b}{c}"',
-        dashed] \& \mu F \arrow[r, "\cata{b}"] \& B
+    \begin{tikzcd}[alt={Left fusion as two commuting squares side by side.
+        Left: c maps A to F A, the hylo of a and c maps A to B, F of the hylo
+        maps F A to F B, and a maps F B to B. Right: f maps B to C, F f maps
+        F B to F C, and a prime maps F C to C. The outer rectangle shows that
+        f after the hylo of a and c equals the hylo of a prime and c.},
+        row sep = 6mm, column sep = 14mm]
+      F\,A \arrow[r, "F\,\hylo{a}{c}"] \& F\,B \arrow[r, "F\,f"]
+        \arrow[d, "a"] \& F\,C \arrow[d, "a'"] \\
+      A \arrow[u, "c"] \arrow[r, "\hylo{a}{c}"] \arrow[rr, bend right = 25,
+        "\hylo{a'}{c}"', dashed] \& B \arrow[r, "f"] \& C
     \end{tikzcd}
   \]
   \[
@@ -198,8 +237,8 @@
   \]
   \slideref{V. Capretta, T. Uustalu, V. Vene. \textbf{Recursive Coalgebras from Comonads}. Inf. Comput. 2006. \rfsep
     R. Hinze, N. Wu, J. Gibbons. \textbf{Conjugate Hylomorphisms, or: The Mother of All Structured Recursion Schemes}. POPL 2015.}
-  \speakernote{All three from uniqueness \\ Deforestation: no intermediate
-      structure}
+  \speakernote{Recursive: split terminates, tree finite \\ Square right:
+      the side condition \\ All three from uniqueness}
 \end{frame}
 
 \begin{frame*}[vertical-alignment = top]
@@ -215,19 +254,20 @@
 \end{frame*}
 
 \begin{frame*}[vertical-alignment = top]
-  \frametitle{List Homomorphisms Are Hylomorphisms}
+  \frametitle{List Homomorphisms as Hylomorphisms}
   \vspace*{3mm}
   \hsblock[before upper = {\fvset{fontsize = \scriptsize}}]{hom.hs}
   \begin{itemize}
-    \item<2-> $h\,(xs \mathbin{+\!\!+} ys) = h\,xs \odot h\,ys$:
-      \textbf{first homomorphism theorem}, $h = \op{reduce}\,(\odot) \circ
-      \op{map}\,f$.
-    \item<3-> Any cut, same result (induction on the call tree): the cut
-      is a \textbf{scheduling} decision.
+%     \item<2-> $h\,(xs \mathbin{+\!\!+} ys) = h\,xs \odot h\,ys$:
+%       \textbf{first homomorphism theorem}, $h = \op{reduce}\,(\odot) \circ
+%       \op{map}\,f$.
+    \item<2-> Any cut gives the same result (scheduling).
+    \item<3-> \code{halves} gives a balanced tree that can run in
+      parallel; \code{heads} gives a loop.
   \end{itemize}
   \slideref{R. Bird. \textbf{An Introduction to the Theory of Lists}. Logic of Programming and Calculi of Discrete Design, 1987.}
   \speakernote{The cut is a parameter of divide \\ Halves: parallel;
-      heads: a loop}
+      heads: a loop \\ Next: choosing it, our work}
 \end{frame*}
 
 % The Third Homomorphism Theorem: commented out (too much for this talk);
@@ -257,7 +297,7 @@
 % \end{frame*}
 
 \begin{frame*}[vertical-alignment = top]
-  \frametitle{One Specification, Many Parallel Programs}
+  \frametitle{Our Use of Hylos: Semi-Automated Parallelism}
   \vspace*{3mm}
   \hsblock[before upper = {\fvset{fontsize = \footnotesize}}]{psort.hs}
   \begin{center}
@@ -311,29 +351,31 @@
   \frametitle{What Was Missing}
   \vspace*{2mm}
   \begin{itemize}[<+->]
-    \item \textbf{Laws as axioms}: the ICFP 2016 type system assumed them
-      (sound for a cpo semantics); programs could diverge.
-    \item \textbf{Side conditions on trust}: \code{hylo merge halves}
-      becomes \code{... || fb (fun merge)} only if \code{merge} is
-      associative and commutative; the library took the programmer's word
-      for it.
-    \item \textbf{Unverified tools}: they implement the schemes or the
-      rewrites; calculations by hand or by trusted rewriting.
-    \item \textbf{No idiomatic code}: calculated programs stay
-      higher-order; we trust the compiler to inline them.
+    \item \textbf{Laws as axioms}: our type system and the tools below
+      assume them (sound for a cpo semantics). We want them proved, with
+      \textbf{no axioms}.
+    \item \textbf{Side conditions on trust}: sort-then-double was checked
+      by hand, and the associativity of \code{merge} taken on the
+      programmer's word. We want them \textbf{checked}.
+    \item \textbf{Divergence}: divide and conquer is not structural
+      recursion, so programs could diverge. We want \textbf{non-structural
+      recursion} that provably terminates.
+    \item \textbf{No idiomatic code}: calculated programs stay higher-order,
+      and we rely on the compiler to inline them. We want \textbf{idiomatic
+      extracted code}.
   \end{itemize}
   \uncover<5->{\begin{center}
     \begin{tikzpicture}[alt={The question for the rest of the talk: can a
         proof assistant prove each law once, check every rewrite, side
         conditions included, and still produce efficient code?}]
       \node[hot, text width = 140mm, align = center, inner sep = 1.5mm]
-        {Can a proof assistant \textbf{prove} each law once,
-        \textbf{check} every rewrite, side conditions included, and still
-        produce \textbf{efficient} code?};
+        {We want to \textbf{prove} each law in a proof assistant, so program
+        calculation becomes a regular extensional equality proof. Can we 
+        produce \textbf{idiomatic} code?};
     \end{tikzpicture}
   \end{center}}
   \slideref{Tools: HYLO (Hu et al., ICFP'96); MAG (de Moor, Sittampalam, TCS'01); Pointless Haskell, DrHylo (Cunha et al., IFL'05); SkeTo (Matsuzaki, Emoto, HLPP'10); HERMIT (Farmer et al., Haskell'12).}
   \icfptag
-  \speakernote{Laws assumed; side conditions on trust \\ Same in other tools
-      \\ So: a proof assistant}
+  \speakernote{Each gap: one of Part II's three challenges \\ Same in
+      other tools \\ So: a proof assistant}
 \end{frame}

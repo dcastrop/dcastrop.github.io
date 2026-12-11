@@ -29,7 +29,7 @@
       \node[hot, minimum height = 10mm, text width = 24mm,
         align = center, right = 20mm of lf] (l) {\textbf{low-level code}};
       \node[lbl, above = 1mm of l] {goal};
-      \draw[->, thick] (h) -- node[right, note] {laws} (lf);
+      \draw[->, thick] (h) -- node[right, note] {} (lf);
       \draw[->, thick] (lf) -- node[pos = .6, above, note] {print} (l);
       \begin{scope}[on background layer]
         \node[rocq, fit = (s) (h) (lf)] (r) {};

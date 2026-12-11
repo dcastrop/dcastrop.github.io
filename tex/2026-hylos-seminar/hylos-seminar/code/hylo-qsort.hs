@@ -7,8 +7,8 @@ split :: [Int] -> TreeF [Int]                          -- coalgebra
 split []      = Leaf
 split (p : t) = Node [x | x <- t, x < p] p [x | x <- t, x >= p]
 
-merge :: TreeF [Int] -> [Int]                          -- algebra
-merge Leaf         = []
-merge (Node l p r) = l ++ [p] ++ r
+join :: TreeF [Int] -> [Int]                           -- algebra
+join Leaf         = []
+join (Node l p r) = l ++ [p] ++ r
 
-qsort = hylo merge split
+qsort = hylo join split

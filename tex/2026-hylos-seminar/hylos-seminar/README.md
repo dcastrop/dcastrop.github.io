@@ -39,6 +39,11 @@ does this in VS Code.
 `make` also writes `main.pdfpc` and `main-notes.md` (60-minute timer).
 Present with `pdfpc -n right main-presenter.pdf`, or `pdfpc main.pdf`.
 
+## Demos
+
+`demo/` has three demos to step through in VS Code: `QSortFused.v`,
+`MSS.v`, `Knapsack.v`. Run `make` there first. See `demo/README.md`.
+
 ## Speaker notes
 
 Every frame has a `\speakernote`: terse reminders, 1 to 3 bullets of a few

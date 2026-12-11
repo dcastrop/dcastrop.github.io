@@ -28,12 +28,12 @@
     \ocamlblock{qsort2.ml}
   \end{onlyenv}
   \par
-  \speakernote{merge2 of Part I: merge after natural (nt\_shape id f) \\
+  \speakernote{join2 of Part I (Rocq: merge = join): merge after natural (nt\_shape id f) \\
       deforest: side condition l\_out\_in, proved on the spot \\ One pass}
 \end{frame*}
 
 \begin{frame*}[vertical-alignment = top]
-  \frametitle{Quicksort, Step by Step}
+  \frametitle{Quicksort-times-two Calculation}
   \vspace*{4mm}
   \begin{onlyenv}<1>
     \fvset{lastline = 1}%
@@ -55,32 +55,28 @@
   \speakernote{One law per step}
 \end{frame*}
 
-\begin{frame*}[vertical-alignment = top]
-  \frametitle{A False Side Condition}
-  \vspace*{4.5mm}
-  Specification: \code{cata merge \textbackslash o rana tsplit
-  \textbackslash o Lmap negate}. Fusion moves the map into the coalgebra:
-  \par
-  {\centering\small
-    \begin{tabular}{@{}r@{\quad}l@{}}
-      & \code{hylo merge tsplit \textbackslash o Lmap negate =e hylo merge
-        h2} \\
-      if & \code{tsplit \textbackslash o Lmap negate =e fmap (Lmap negate)
-        \textbackslash o h2} \\
-    \end{tabular}\par}
-  Choose \code{h2 := tsplit} (wrong), and Rocq leaves:
-  \badblock[before upper = {\fvset{fontsize = \footnotesize}}]{qsort-negate.txt}
-  \begin{itemize}
-    \item<2-> \textbf{Goal 1}: plain quicksort; the negation
-      \textbf{silently vanishes}.
-    \item<3-> \textbf{Goal 2}, the side condition, is \textbf{false}: on
-      \code{[1, 2]}, pivot \code{-1} with children \code{[-2]}, \code{[]};
-      against pivot \code{1} with \code{[]}, \code{[-2]}.
-    \item<4-> The calculation cannot be finished. (Right \code{h2}: negate
-      the pivot, flip the comparison.)
-  \end{itemize}
-  \speakernote{The PyTorch failure mode \\ Caught: unprovable goal}
-\end{frame*}
+% \begin{frame*}[vertical-alignment = top]
+%   \frametitle{A False Side Condition}
+%   \vspace*{4.5mm}
+%   Specification: \code{cata merge \textbackslash o rana tsplit
+%   \textbackslash o Lmap negate}. Fusion moves the map into the coalgebra:
+%   \par
+%   {\centering\small
+%     \begin{tabular}{@{}r@{\quad}l@{}}
+%       & \code{hylo merge tsplit \textbackslash o Lmap negate =e hylo merge
+%         h2} \\
+%       if & \code{tsplit \textbackslash o Lmap negate =e fmap (Lmap negate)
+%         \textbackslash o h2} \\
+%     \end{tabular}\par}
+%   Choose \code{h2 := tsplit} (wrong), and Rocq leaves:
+%   \badblock[before upper = {\fvset{fontsize = \footnotesize}}]{qsort-negate.txt}
+%   \begin{itemize}
+%     \item<2-> \item<3-> \textbf{Goal 2} is \textbf{false} (not provable).
+%     \item<4-> The calculation cannot be finished. (Right \code{h2}: negate
+%       the pivot, flip the comparison.)
+%   \end{itemize}
+%   \speakernote{The PyTorch failure mode \\ Caught: unprovable goal}
+% \end{frame*}
 
 \begin{frame*}
   \frametitle{The Need for Inlining}
@@ -100,7 +96,7 @@
   \vspace*{3mm}
   \ocamlblock[before upper = {\fvset{fontsize = \scriptsize}}]{itp-qsort.ml}
   \begin{uncoverenv}<2->
-    ITP 2025's code. The generic \code{hylo}, with $c$
+    ITP 2025's code. The generic \code{hylo} with $c$
     inlined:
     \[
       \hylo{a}{c}\,x \;=\; \mathbf{case}\;
@@ -129,7 +125,7 @@
   \[ \cps{c} : \forall R.\; \Pi_{x : A}\, \bigl(\Pi_{y : F A}\; y = c\,x
      \to R\bigr) \to R
      \qquad \cps{c}_R\,x\,k = \langle t \rangle_k \]
-  is defined on the syntax of $t$:
+  is defined on the Gallina term $t$:
   \[
     \renewcommand\arraystretch{1.3}
     \begin{array}{rcl@{\qquad}l}
@@ -141,7 +137,7 @@
     \end{array}
   \]
   \begin{uncoverenv}<2->
-    \textbf{Lemma} (CPS). $\cps{c}_R\,x\,k = k\,(c\,x)\,\op{refl}$.
+    \textbf{Lemma} (CPS coalgebra). $\cps{c}_R\,x\,k = k\,(c\,x)\,\op{refl}$.
   \end{uncoverenv}
   \begin{itemize}
     \item<3-> Definition built by tactic \code{cps\_from\_coalg} (each case becomes
@@ -163,7 +159,7 @@
   along $E : (s, g) = c\,x$.
   \begin{uncoverenv}<2->
     \par\medskip
-    \textbf{Theorem.} $\hylo{a}{c}^{\mathsf{cps}} = \hylo{a}{c}$.
+    \textbf{Lemma.} $\hylo{a}{c}^{\mathsf{cps}} = \hylo{a}{c}$.
     \par\smallskip
     \emph{Proof}, with $h = \hylo{a}{c}^{\mathsf{cps}}$ (proofs $H$
     elided):
@@ -171,7 +167,7 @@
       \begin{array}{rcll}
         h\,x & = & \cps{c}_B\,x\,\bigl(\lambda\,(s, g)\,E.\; a\,(s,\, h
           \circ g)\bigr) & \{\text{definition of } h\} \\
-        & = & a\,(F\,h\,(c\,x)) & \{\text{CPS law}\}
+        & = & a\,(F\,h\,(c\,x)) & \{\text{CPS coalgebra}\}
       \end{array}
     \]
     So $h = a \circ F\,h \circ c$, whose unique solution is $\hylo{a}{c}$
@@ -199,10 +195,9 @@
     \end{array}
   \]
   \begin{itemize}
-    \item<2-> The commuting conversion, done \textbf{once}, in $\cps{c}$;
-      the theorem proves it correct.
+    \item<2-> We do the commuting conversion once (in $\cps{c}$).
     \item<3-> Each $L_i$ is a known layer, so Rocq itself reduces
-      $a\,(F\,h\,L_i)$, before extraction.
+      $a\,(F\,h\,L_i)$ before extraction.
   \end{itemize}
   \speakernote{Commuting conversion, done once, proved \\ Reduced in Rocq
       (finished)}
@@ -221,11 +216,11 @@
     \end{cases}
   \]
   \begin{uncoverenv}<2->
-    With $h = \hylo{\op{merge}}{\op{split}}^{\mathsf{cps}}$, Rocq reduces:
+    With $h = \hylo{\op{join}}{\op{split}}^{\mathsf{cps}}$, Rocq reduces:
     \[
       \begin{array}{rcl}
         h\,(p : t) & = & \mathbf{let}\;(l, r) = \op{partition}\,({<}\,p)\,t
-          \;\mathbf{in}\; \op{merge}\,(\op{Node}\,p,\, h \circ g_{l,r}) \\
+          \;\mathbf{in}\; \op{join}\,(\op{Node}\,p,\, h \circ g_{l,r}) \\
         & = & \mathbf{let}\;(l, r) = \op{partition}\,({<}\,p)\,t
           \;\mathbf{in}\; h\,l \mathbin{+\!\!+} p : h\,r
       \end{array}
@@ -248,8 +243,6 @@
       \textasciitilde> A \textasciitilde> B}).
     \item<3-> Rewriting modulo associativity of \code{\textbackslash o}:
       \code{arewrite}, steps proved by conversion.
-    \item<4-> Diverging instance search on \code{setoid ?A}: \code{\#[mode
-      = "!"]}.
   \end{itemize}
   \speakernote{Before: proofs by hand for every function \\ arewrite: law
       anywhere in a chain \\ Mode: search ate all memory}
@@ -279,8 +272,7 @@
   Items $(w, v)$: $(2, 3)$ and $(3, 4)$, so $K(6) = \max(K(4) + 3, K(3) + 4)
   = 9$.\par\medskip
   \uncover<2->{The specification: a hylomorphism over the items that fit,
-    \code{hylo naive\_alg (naive\_c wvs)}. Exponential: it
-    \textbf{recomputes}.}
+    \code{hylo naive\_alg (naive\_c wvs)}. \textbf{Exponential}}
   \speakernote{Recursion over items: recomputes \\ Goal: over capacities,
       with a table}
 \end{frame}
@@ -327,7 +319,7 @@
 \end{frame*}
 
 \begin{frame*}[vertical-alignment = top]
-  \frametitle{Knapsack, Step by Step}
+  \frametitle{Knapsack}
   \vspace*{4mm}
   \begin{onlyenv}<1>
     \fvset{lastline = 1}%

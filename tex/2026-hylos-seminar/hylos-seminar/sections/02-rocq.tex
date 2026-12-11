@@ -46,7 +46,7 @@
   \begin{itemize}
     \item<2-> Termination depends on the coalgebra, which is a parameter.
     \item<3-> \code{Program Fixpoint}, \code{Equations}, \code{Function}:
-      one termination proof per function, and \textbf{no laws}.
+      one termination proof per function, and no generic laws (e.g. fusion).
   \end{itemize}
   \challenge{challenge: termination}
   \speakernote{Generic hylo: rejected \\ Workarounds: per function, no
@@ -57,7 +57,7 @@
   \frametitle{Three Challenges}
   \begin{enumerate}
     \item \textbf{No axioms}: no function extensionality, no axiom K.
-    \item \textbf{Clean extracted code}: what a programmer would write; no
+    \item \textbf{Idiomatic extracted code}: what a programmer would write; no
       \code{Obj.magic}.
     \item \textbf{Non-structural recursion}: divide and conquer.
   \end{enumerate}
@@ -92,8 +92,7 @@
       \node[note, right = 2mm of lf] {no positions};
     \end{tikzpicture}
   \end{center}
-  Every polynomial functor is a container: one \code{fmap}, one
-  \code{hylo}, one set of laws.
+  Every polynomial functor is a container.
   \slideref{M. Abbott, T. Altenkirch, N. Ghani. \textbf{Categories of Containers}. FoSSaCS 2003.}
   \speakernote{Shapes, positions per shape \\ fmap: post-composition}
 \end{frame}
@@ -217,6 +216,8 @@
 
     \textbf{Recursive} $c$: a unique $h$ for every $a$. Sufficient:
     \textbf{well-founded} $c$, every input reaches the leaves.
+
+    For containers (polynomial functors), recursive $\to$ well-founded.
   \end{uncoverenv}
   \slideref{V. Capretta, T. Uustalu, V. Vene. \textbf{Recursive Coalgebras from Comonads}. Inf. Comput. 2006. \rfsep
     J. Ad\'amek, S. Milius, L. S. Moss. \textbf{On Well-Founded and Recursive Coalgebras}. FoSSaCS 2020.}
@@ -271,7 +272,7 @@
         \rocqblock{fusion-proof.v}
       \end{column}
       \begin{column}{0.42\textwidth}
-        \begin{uncoverenv}<3->
+        \begin{onlyenv}<3->
           \begin{greenbox}
             \centering The paper proof:
             \[
@@ -288,7 +289,7 @@
               \end{tikzcd}
             \]
           \end{greenbox}
-        \end{uncoverenv}
+        \end{onlyenv}
       \end{column}
     \end{columns}
   \end{onlyenv}
@@ -342,10 +343,4 @@
         closure per call & CPS coalgebras \\
     \end{tabular}
   \end{center}
-  \begin{itemize}
-    \item<2-> Genericity is not traded for speed: it is how the laws are
-      proved once.
-    \item<3-> Its run-time cost is removed \textbf{after} calculating, in
-      Rocq, and proved correct (Part III).
-  \end{itemize}
 \end{frame}
