@@ -97,6 +97,7 @@ class Bird(VGroup):
         self.letter = letter
         self.add(tail, legs, body, wing, head, eye, pupil, beak_top, beak_bot, hinge, letter)
         self.scale(height / 2.0, scale_stroke=True)
+        self.facing = 1  # 1: beak to the right; -1: beak to the left
 
     # -- sizes -----------------------------------------------------------------
     def shrink_to(self, height):
@@ -111,13 +112,27 @@ class Bird(VGroup):
     def speak(self, times=1, run_time=0.5):
         """Open and close the beak `times` times."""
         anims = []
+        a = -0.55 * self.facing  # opening is clockwise only for a right-facing bird
         for _ in range(times):
             p = self.hinge.get_center()
             anims += [
-                Rotate(self.beak_bot, angle=-0.55, about_point=p, run_time=run_time / 2),
-                Rotate(self.beak_bot, angle=0.55, about_point=p, run_time=run_time / 2),
+                Rotate(self.beak_bot, angle=a, about_point=p, run_time=run_time / 2),
+                Rotate(self.beak_bot, angle=-a, about_point=p, run_time=run_time / 2),
             ]
         return Succession(*anims)
+
+    def turn_around(self):
+        """Face the other way. The letter is flipped back so it still reads.
+        Returns self. (Inside a Transform, set `facing` by hand afterwards.)"""
+        self.flip(UP)
+        if self.label:
+            self.letter.flip(UP)
+        self.facing = -self.facing
+        return self
+
+    def beak_tip(self):
+        """The point a speech bubble's tail should touch."""
+        return self.beak_top.get_right() if self.facing == 1 else self.beak_top.get_left()
 
     # (Targets are copies made now: `.animate` inside a Succession would
     # compute both targets from the starting state.)

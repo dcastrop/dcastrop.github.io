@@ -1,9 +1,11 @@
-"""Part 4, same box, three birds (16:00-25:00): LiarBird, HaltingBird, GodelBird.
+"""Part 4, same recipe, three birds (16:00-25:00): LiarBird, HaltingBird, GodelBird.
 
-Each scene puts a different bird X in the box D from Part 3 and replays the
-shared animation (birds/sage.py) at double speed.
+Each scene gives the Lark a different bird X and replays Part 3's story
+(`d_hears_d` in birds/talking.py), a little faster (REPLAY_SPEED).
 
 EDIT (how to change this part):
+  - REPLAY_SPEED: how much faster than Part 3 the story replays (1 = same);
+    replay_notes: where each replay stops for a click (None = plays on).
   - LiarBird: LIAR_LINES is how many NOT(...) lines pile up; LIAR_TIMES how
     fast each appears.
   - HaltingBird: the two branches are plain text in `branch(...)`; the Python
@@ -19,8 +21,24 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from birds import *  # noqa: E402,F403
 
-GUIDE_KMD = [("K", K_COL, "K"), ("M", M_COL, "M"), ("D", BOX_COL, "D")]
+GUIDE_KML = [("K", K_COL, "K"), ("M", M_COL, "M"), ("L", L_COL, "L")]
 
+REPLAY_SPEED = 1.2  # EDIT
+
+
+def replay_notes(xn, it="gold"):
+    """Four stops in each replay of the story; the other steps play on. A
+    note is the speaker note for the slide it starts (see d_hears_d)."""
+    return [
+        f"- its own name; its answer: {it}\n- tells {xn}: {it}, described",
+        None,
+        None,
+        f"- {xn} answers; passed on",
+        None,
+        f"- same bird: {it}\n- tell {xn}: {it}",
+        None,
+        f"- {xn} told {it} says {it}",
+    ]
 LIAR_LINES = 13  # EDIT
 LIAR_TIMES = [0.9, 0.8, 0.7, 0.5, 0.4, 0.3, 0.25, 0.2, 0.15, 0.12, 0.1, 0.1]  # EDIT (one per line after the first)
 
@@ -38,39 +56,49 @@ NUMBERED = [  # EDIT: (sentence, made-up number)
 
 
 def mini_mm(height=0.8):
-    """The M(M) picture from Part 2, small: M with M in its slot."""
-    m = Bird("M", M_COL, height=height)
-    slot = Slot(width=0.5 * height, height=0.42 * height).next_to(m, DOWN, buff=0.08)
-    inner = into_slot(Bird("M", M_COL), slot)
-    return VGroup(m, slot, inner)
+    """The M(M) picture from Part 2, small: a Mockingbird calling "M" to a
+    Mockingbird. Drawn full size, then shrunk, so the bubble keeps its shape."""
+    a = Bird("M", M_COL, height=2.0)
+    b = Bird("M", M_COL, height=2.0).turn_around().next_to(a, RIGHT, buff=0.5)
+    talk = say(a, name_of(a, 0.8), at=VGroup(a, b).get_top() + [0, 0.8, 0])
+    return VGroup(a, b, talk).scale(height / 2.0, scale_stroke=True)
 
 
 class LiarBird(BirdSlide):
     def construct(self):
-        guide = FieldGuide(GUIDE_KMD)
+        guide = FieldGuide(GUIDE_KML)
         self.add(guide)
 
         # 1. X = NOT
-        self.beat("- same box, X = NOT\n- liar: this sentence is false")
-        box = SageBox(Bird("NOT", NOT_COL)).move_to([-1.2, 0, 0])
-        intro = caption("Same box, a new bird: X = NOT.", size=34)
-        self.play(FadeIn(box), FadeIn(intro), run_time=0.8)
-        eq, left, inner, out = feed_itself(self, box, "NOT", NOT_COL, speed=2)
-        s_eq = call_it("NOT", NOT_COL, size=60).to_edge(DOWN, buff=1.3)
-        liar = caption("“This sentence is false.”", size=36)
+        self.beat("- same recipe, X = NOT")
+        nb = x_bird("NOT", NOT_COL)
+        intro = caption("Same recipe, a new bird: X = NOT.", size=34)
+        self.play(FadeOut(guide), GrowFromCenter(nb), FadeIn(intro), run_time=0.8)
         self.play(FadeOut(intro), run_time=0.3)
+        story = d_hears_d(self, nb, speed=REPLAY_SPEED, notes=replay_notes("NOT"))
+
+        self.beat("- NOT is fond of it\n- liar: this sentence is false")
+        s_eq = fond_eq(nb).move_to([0, 0.6, 0])
+        liar = caption("“This sentence is false.”", size=36)
+        self.play(FadeOut(story), FadeOut(nb), run_time=0.6)
         self.play(Write(s_eq), FadeIn(liar), run_time=1.0)
 
         # 2. Run it: it never settles
-        self.beat("- what is s? run it\n- never settles: M(M) again")
-        self.play(FadeOut(VGroup(box, eq, out, liar, s_eq)), run_time=0.8)
+        self.beat("- which bird? run it\n- never settles: M(M) again")
+        self.play(FadeOut(VGroup(liar, s_eq)), run_time=0.8)
         lines = VGroup()
         size = 40
         for k in range(1, LIAR_LINES + 1):
-            body = "NOT(" * k + "s" + ")" * k
-            lines.add(F(("s = " if k == 1 else "  = ") + body, {"NOT": NOT_COL}, size=size))
+            h = 0.5 * size / 40  # the gold bird, at the text's size
+            first = VGroup(name_of(gold_bird(), h), T("=", size=size)) if k == 1 else VGroup(T("=", size=size))
+            first.arrange(RIGHT, buff=0.12)
+            body = VGroup(F("NOT(" * k, {"NOT": NOT_COL}, size=size), name_of(gold_bird(), h), T(")" * k, size=size))
+            lines.add(VGroup(first, body.arrange(RIGHT, buff=0.06)).arrange(RIGHT, buff=0.15))
             size = max(14, size * 0.9)
         lines.arrange(DOWN, aligned_edge=LEFT, buff=0.12).to_corner(UL, buff=0.5)
+        eq_x = lines[0][0][-1].get_left()[0]  # line up the "=" signs
+        for line in lines[1:]:
+            line.shift((eq_x - line[0][0].get_left()[0]) * RIGHT)
         self.play(FadeIn(lines[0], shift=0.2 * DOWN), run_time=0.8)
         for line, rt in zip(lines[1:], LIAR_TIMES):
             self.play(FadeIn(line, shift=0.15 * DOWN), run_time=rt)
@@ -81,8 +109,8 @@ class LiarBird(BirdSlide):
             T("In the forest: a program", size=30),
             T("that never finishes.", size=30),
         ).arrange(DOWN, buff=0.15, aligned_edge=LEFT).move_to([4.2, -1.5, 0])
-        mm = mini_mm(1.1).move_to([3.4, 0.4, 0])
-        again = T("M(M) again!", size=30, color=M_COL).next_to(mm, RIGHT, buff=0.3)
+        mm = mini_mm(0.9).move_to([4.0, 0.4, 0])
+        again = T("M(M) again!", size=30, color=M_COL).next_to(mm, UP, buff=0.2)
         self.play(FadeIn(say), run_time=0.8)
         self.play(FadeIn(mm), FadeIn(again), run_time=0.6)
         self.end_scene()
@@ -90,7 +118,7 @@ class LiarBird(BirdSlide):
 
 class HaltingBird(BirdSlide):
     def construct(self):
-        guide = FieldGuide(GUIDE_KMD)
+        guide = FieldGuide(GUIDE_KML)
         self.add(guide)
 
         # 1. Suppose H exists
@@ -110,7 +138,7 @@ class HaltingBird(BirdSlide):
             F("H(p) = NO    if p runs forever", {"H": H_COL, "NO": BOX_COL}, size=36),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([3.4, 0.6, 0])
         say = caption("Suppose someone sells us H. H reads p: it never runs it.", size=32)
-        self.play(GrowFromCenter(h), run_time=0.6)
+        self.play(GrowFromCenter(h), FadeOut(guide), run_time=0.6)
         self.play(FadeIn(prog), FadeIn(p_lab), run_time=0.5)
         self.play(FadeIn(glass, shift=0.3 * RIGHT), run_time=0.5)
         self.play(glass.animate.shift(0.5 * RIGHT + 0.3 * DOWN), run_time=0.6)
@@ -138,14 +166,17 @@ class HaltingBird(BirdSlide):
         say = caption("The Contrary bird does the opposite of what H predicts.", size=32)
         self.play(FadeIn(say), c.speak(times=2), run_time=0.8)
 
-        # 3. Into the box
-        self.beat("- same box, X = C\n- s asks H about itself")
+        # 3. The same recipe, with X = C
+        self.beat("- same recipe, X = C")
         self.play(FadeOut(VGroup(c, name, steps, loop_icon, stop_icon, say)), run_time=0.6)
-        box = SageBox(Bird("C", CON_COL)).move_to([-1.2, 0, 0])
-        self.play(FadeIn(box), run_time=0.6)
-        eq, left, inner, out = feed_itself(self, box, "C", CON_COL, speed=2)
-        s_eq = call_it("C", CON_COL, size=60).to_edge(DOWN, buff=1.3)
-        say = caption("s asks H about itself, then does the opposite.", size=34)
+        cb = x_bird("C", CON_COL)
+        self.play(GrowFromCenter(cb), run_time=0.5)
+        story = d_hears_d(self, cb, speed=REPLAY_SPEED, notes=replay_notes("C"))
+
+        self.beat("- C is fond of it\n- it asks H about itself")
+        s_eq = fond_eq(cb).move_to([0, 0.6, 0])
+        say = caption("The gold bird asks H about itself, then does the opposite.", size=34)
+        self.play(FadeOut(story), FadeOut(cb), run_time=0.6)
         self.play(Write(s_eq), FadeIn(say), run_time=1.0)
 
         # 4. Both answers are wrong
@@ -160,9 +191,9 @@ class HaltingBird(BirdSlide):
             return col.move_to([x, -0.2, 0])
 
         self.beat("- if H says YES...")
-        self.play(FadeOut(VGroup(box, eq, out, say)), s_eq.animate.scale(0.7).to_edge(UP, buff=0.4), run_time=0.8)
-        yes = branch("H says YES", "“s finishes”", "so s loops forever", -3.6)
-        no = branch("H says NO", "“s runs forever”", "so s stops", 1.8)
+        self.play(FadeOut(say), s_eq.animate.scale(0.7).to_edge(UP, buff=0.4), run_time=0.8)
+        yes = branch("H says YES", "“it finishes”", "so it loops forever", -3.6)
+        no = branch("H says NO", "“it runs forever”", "so it stops", 1.8)
         self.play(LaggedStart(*[FadeIn(m, shift=0.1 * DOWN) for m in yes], lag_ratio=0.5), run_time=2.0)
 
         self.beat("- if H says NO...")
@@ -178,7 +209,7 @@ class HaltingBird(BirdSlide):
 
         # 5. The same proof in Python; Turing
         self.beat("- AQA: unsolvable; this is why\n- Turing 1936, aged 23")
-        self.play(FadeOut(VGroup(yes, no, concl, s_eq, guide)), run_time=0.6)
+        self.play(FadeOut(VGroup(yes, no, concl, s_eq)), run_time=0.6)
         code = code_card(CONTRARY_PY, size=30).shift(1.2 * UP)
         self.play(FadeIn(code, shift=0.3 * UP), run_time=0.8)
         tail = VGroup(
@@ -192,7 +223,7 @@ class HaltingBird(BirdSlide):
 
 class GodelBird(BirdSlide):
     def construct(self):
-        guide = FieldGuide(GUIDE_KMD)
+        guide = FieldGuide(GUIDE_KML)
         self.add(guide)
 
         # 1. Sentences have numbers
@@ -215,25 +246,31 @@ class GodelBird(BirdSlide):
         self.play(LaggedStart(*[FadeIn(r, shift=0.2 * RIGHT) for r in rows], lag_ratio=0.5), run_time=1.6)
         self.play(FadeIn(note), FadeIn(say), run_time=0.6)
 
-        # 2. The box with "... can't be proved"
-        self.beat("- X = can't be proved\n- out comes G")
-        self.play(FadeOut(VGroup(rows, note, say)), run_time=0.5)
-        u = Bird("U", U_COL, height=2.0).move_to([-2.5, 0.6, 0])
-        u_rule = F("U(s) = “s can’t be proved”", {"U": U_COL}, size=40).next_to(u, RIGHT, buff=0.5)
+        # 2. The bird U: "... can't be proved"
+        self.beat("- U, told a sentence:\n  that sentence can't be proved")
+        self.play(FadeOut(VGroup(rows, note, say, guide)), run_time=0.5)
+        u = Bird("U", U_COL, height=2.0).move_to([-4.6, 0.6, 0])
+        u_rule = VGroup(
+            F("Told a sentence’s name, U answers:", {"U": U_COL}, size=38),
+            T("“that sentence can’t be proved.”", size=38),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.25).next_to(u, RIGHT, buff=0.5)
         self.play(GrowFromCenter(u), Write(u_rule), run_time=1.0)
 
-        self.beat("- same box, X = U")
+        self.beat("- same recipe, X = U")
+        ub = x_bird("U", U_COL)
         self.play(FadeOut(u), FadeOut(u_rule), run_time=0.5)
-        box = SageBox(Bird("U", U_COL)).move_to([-1.2, 0, 0])
-        self.play(FadeIn(box), run_time=0.6)
-        eq, left, inner, out = feed_itself(self, box, "U", U_COL, speed=2)
-        g_eq = call_it("U", U_COL, s="G", size=56).to_edge(DOWN, buff=1.4)
-        g_say = caption("Call D(D) “G”. G says: “G can’t be proved.”", size=34)
+        self.play(GrowFromCenter(ub), run_time=0.5)
+        story = d_hears_d(self, ub, answer=Bird("G", G_COL), speed=REPLAY_SPEED, notes=replay_notes("U", "G"))
+
+        self.beat("- U is fond of G\n- G: G can't be proved")
+        g_eq = fond_eq(ub, answer=Bird("G", G_COL)).move_to([0, 0.6, 0])
+        g_say = caption("Gödel called this bird G. G says: “G can’t be proved.”", size=34)
+        self.play(FadeOut(story), FadeOut(ub), run_time=0.6)
         self.play(Write(g_eq), FadeIn(g_say), run_time=1.0)
 
         # 3. G is true and can't be proved
         self.beat("- if provable: maths proves something false")
-        self.play(FadeOut(VGroup(box, eq, out, g_eq, g_say, guide)), run_time=0.6)
+        self.play(FadeOut(VGroup(g_eq, g_say)), run_time=0.6)
         g = Bird("G", G_COL, height=2.2).move_to([-4.9, 0.0, 0])
         b = bubble(T("“G can’t be proved.”", size=30).move_to([-4.3, 2.4, 0]), g.beak_top.get_top() + [0.05, 0.05, 0])
         lines = VGroup(

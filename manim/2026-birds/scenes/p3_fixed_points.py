@@ -8,7 +8,9 @@ EDIT (how to change this part):
     (smaller = closer); set it to None to skip the zoom.
   - The degrees part is the last beat of CosCalculator; delete that block to
     drop it.
-  - SageBird: the shared animation is in birds/sage.py (also used in Part 4).
+  - SageBird: the fixed-point story is `d_hears_d` in birds/talking.py (Part
+    4 replays it); its bubble positions are there too. The notes= lists say
+    where it stops for a click.
   - Re-render one scene: make one S=CosCalculator, then make present.
 """
 
@@ -246,44 +248,55 @@ class SageBird(BirdSlide):
 
         # 1. Any bird X
         self.beat("- X: any bird at all")
-        x = Bird("X", X_COL, height=2.4).move_to([0, 0.5, 0])
-        say = caption("Take any bird X. Is X fond of some bird?", size=34)
-        self.play(GrowFromCenter(x), FadeIn(say), run_time=0.8)
+        x = Bird("X", X_COL, height=2.4).move_to([0, 0.5, 0]).turn_around()
+        say_ = caption("Take any bird X. Is X fond of some bird?", size=34)
+        self.play(GrowFromCenter(x), FadeIn(say_), run_time=0.8)
 
-        # 2. The box D
-        self.beat("- box D: M copies, X gets the copy")
-        box = SageBox(Bird("X", X_COL)).move_to([-1.2, 0.0, 0])
-        dy = F("D(y) = X(y(y))", {"D": BOX_COL, "X": X_COL}, size=44).move_to([0, 3.2, 0])
-        say2 = caption("Box D: M copies whatever comes in, and hands the copy to X.", size=32)
-        self.play(Transform(x, box.x), FadeOut(say), run_time=0.8)
-        self.play(Create(box.frame), FadeIn(box.name), run_time=0.8)
-        self.play(GrowFromCenter(box.m), GrowArrow(box.a_in), GrowArrow(box.a_mid), GrowArrow(box.a_out), run_time=0.8)
-        self.remove(x)
-        self.add(box)
-        self.play(Write(dy), FadeIn(say2), run_time=1.0)
+        # 2. The Lark: told X, it answers with the name of "a Lark thinking of X"
+        self.beat("- the Lark: its rule")
+        rule = F("L(X)(y) = X(y(y))", {"L": L_COL, "X": X_COL}, size=52).to_edge(UP, buff=0.4)
+        self.play(FadeOut(say_), FadeOut(guide), x.animate.shrink_to(1.8).move_to(X_SPOT), Write(rule), run_time=1.0)
+        d = lark_thinking_of(self, x, notes=[
+            "- you tell a Lark: X",
+            "- answers: a Lark thinking of X",
+            "- here it is",
+        ])
+        name = T("a Lark thinking of X", size=30, color=L_COL).next_to(d.bird, DOWN, buff=0.2)
+        self.play(FadeIn(name), run_time=0.6)
 
-        # 3. Feed D to itself
-        self.beat("- feed D to itself")
-        self.play(FadeOut(dy), FadeOut(say2), run_time=0.4)
-        eq, left, inner, out = feed_itself(self, box, "X", X_COL)
+        # 3. That bird, told y: it asks X about "y(y)", without asking y
+        lark = d.bird
+        y = Bird("y", ANY2_COL, height=1.5).move_to([0.2, -2.0, 0]).turn_around()
+        x_says = Bird("?", X_COL)  # X's answer: some bird
+        tell(self, None, lark, name_of(y), at=[0.0, 1.5, 0], note="- tell it y", also=[GrowFromCenter(y)])
+        tell(self, lark, x, desc(y, y, 0.8), at=[0.3, 0.1, 0], note="- tells X: y(y),\n  what y answers when told y\n- never asks y")
+        tell(self, x, lark, name_of(x_says, 0.9), at=[2.0, 1.7, 0], note="- X answers some bird")
+        ans = reply(self, lark, name_of(x_says, 0.9), at=[-1.2, 0.0, 0], note="- passes it on to you")
+        self.beat("- asks only the bird whose answer it passes on\n- the rest: describes it")
+        say_ = caption("A bird asks only the bird whose answer it passes on.", size=32)
+        self.play(FadeIn(say_), Indicate(y, color=MUTED, scale_factor=1.05), run_time=0.8)
 
-        # 4. The D(D) inside is where we started
-        self.beat("- same D(D)!\n- call it s")
-        marks = same_box(self, eq, left, inner)
-        say3 = caption("The D(D) that X gets is the one we started with.", size=32)
-        self.play(FadeIn(say3), run_time=0.5)
+        # 4. Tell it its own name
+        last = d_hears_d(self, x, d=d, clear=VGroup(rule, y, ans, say_, name), notes=[
+            "- tell it its own name",
+            "- answers some bird: paint it gold",
+            "- rule: tells X what it answers to its name\n- describes; never works it out\n  (working it out = M(M))",
+            "- X answers some bird",
+            "- passed on to you",
+            "- but that answer is the gold bird",
+            "- tell X the gold bird",
+            "- X told gold says gold: fond of it",
+        ])
 
-        self.beat("- X is fond of s\n- every bird is fond of some bird")
-        s_eq = call_it("X", X_COL, size=60).to_edge(DOWN, buff=1.3)
-        say4 = caption("Call D(D) “s”. X is fond of s: every bird is fond of some bird.", size=30)
-        self.play(FadeOut(say3), run_time=0.3)
-        self.play(Write(s_eq), FadeIn(say4), run_time=1.2)
-
-        # 5. Names
-        self.beat("- Smullyan: sage bird\n- CS: Y combinator")
+        # 5. Every bird; the names
+        self.beat("- every bird is fond of some bird\n- Smullyan: sage bird; CS: Y combinator")
+        eq = fond_eq(x).move_to([0, 0.8, 0])
+        every = T("Every bird is fond of some bird.", size=40, weight=BOLD).next_to(eq, DOWN, buff=0.6)
         names = T("Smullyan calls it a sage bird. Computer scientists: the Y combinator.", size=28, color=MUTED)
         names.to_edge(DOWN, buff=0.4)
-        self.play(FadeOut(say4), FadeIn(names), run_time=0.6)
-        self.play(Transform(guide, guide.plus(("D", BOX_COL, "D"))), run_time=0.8)
+        guide = FieldGuide(GUIDE_KM + [("L", L_COL, "L")])
+        self.play(FadeOut(last), FadeOut(x), run_time=0.6)
+        self.play(FadeIn(eq), FadeIn(every), run_time=1.0)
+        self.play(FadeIn(names), FadeIn(guide, shift=0.2 * DOWN), run_time=0.8)
         self.play(flash_box(guide))
         self.end_scene()

@@ -33,26 +33,33 @@ class Ending(BirdSlide):
         self.play(LaggedStart(*[FadeIn(c, shift=0.2 * UP) for c in chips], lag_ratio=0.3), run_time=1.0)
         self.play(FadeIn(cohen), run_time=0.6)
 
-        # 2. Or ban the Mockingbird
-        self.beat("- or ban M: Lean, Rocq\n- my research")
+        # 2. Or ban birds that talk about themselves
+        self.beat("- or ban self-talk: no M, no Lark...\n- Lean, Rocq: I use it in my research")
         self.play(FadeOut(VGroup(head, real, chips, cohen)), run_time=0.6)
-        m = Bird("M", M_COL, height=2.4).move_to([-4.2, 0.4, 0])
-        ring = Circle(radius=1.75, color=NOT_COL, stroke_width=12).move_to(m)
-        slash = Line(ring.point_at_angle(3 * PI / 4), ring.point_at_angle(-PI / 4), color=NOT_COL, stroke_width=12)
+
+        def banned(bird):
+            ring = Circle(radius=0.62 * bird.height, color=NOT_COL, stroke_width=10).move_to(bird)
+            slash = Line(ring.point_at_angle(3 * PI / 4), ring.point_at_angle(-PI / 4), color=NOT_COL, stroke_width=10)
+            return VGroup(ring, slash)
+
+        title = T("Or ban birds that talk about themselves.", size=44, weight=BOLD).to_edge(UP, buff=0.7)
+        m = Bird("M", M_COL, height=1.6).move_to([-5.3, 0.2, 0])
+        lark = Bird("L", L_COL, height=1.6).move_to([-3.1, 0.2, 0])
+        more = T("…", size=60, color=MUTED).move_to([-1.6, 0.0, 0])
+        bans = VGroup(banned(m), banned(lark))
         words = VGroup(
-            T("Or ban the Mockingbird.", size=44, weight=BOLD),
             T("Lean and Rocq reject x(x),", size=36),
             T("so every program finishes,", size=36),
             T("and computers can check proofs.", size=36),
-            T("This is my research.", size=32, color=MUTED),
-        ).arrange(DOWN, aligned_edge=LEFT, buff=0.25).move_to([2.2, 0.4, 0])
-        self.play(GrowFromCenter(m), run_time=0.6)
-        self.play(Create(ring), Create(slash), run_time=0.8)
+            T("I use it extensively in my research.", size=32, color=MUTED),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to([3.3, 0.0, 0])
+        self.play(FadeIn(title), GrowFromCenter(m), GrowFromCenter(lark), FadeIn(more), run_time=0.8)
+        self.play(*[Create(b) for b in bans], run_time=0.8)
         self.play(LaggedStart(*[FadeIn(w, shift=0.1 * DOWN) for w in words], lag_ratio=0.35), run_time=2.0)
 
         # 3. Takeaway
         self.beat("- takeaway")
-        self.play(FadeOut(VGroup(m, ring, slash, words)), run_time=0.6)
+        self.play(FadeOut(VGroup(title, m, lark, more, bans, words)), run_time=0.6)
         take = VGroup(
             T("Let birds talk about themselves,", size=50, weight=BOLD),
             T("and you get questions no bird can answer.", size=50, weight=BOLD),

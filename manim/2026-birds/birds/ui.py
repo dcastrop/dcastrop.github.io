@@ -1,5 +1,5 @@
-"""Shared pieces: text, slots, speech bubbles, the field guide, cards, icons,
-and the sage box D used in Parts 3 and 4.
+"""Shared pieces: text, speech bubbles, the field guide, cards, icons.
+(Who says what to whom, and thought clouds, are in talking.py.)
 
 EDIT: sizes and spacing of these pieces live here; scenes only place them.
 """
@@ -66,34 +66,6 @@ def caption(text, size=CAPTION, color=FG):
     return T(text, size=size, color=color).to_edge(DOWN, buff=0.45)
 
 
-# -- slots and machines --------------------------------------------------------
-class Slot(RoundedRectangle):
-    """An empty input slot under a bird."""
-
-    def __init__(self, width=1.2, height=1.0, **kwargs):
-        super().__init__(corner_radius=0.18, width=width, height=height, **kwargs)
-        self.set_stroke(MUTED, 3).set_fill(PANEL, 0.6)
-
-    def lit(self):
-        """A glowing copy (to Transform into, for 'waiting for input')."""
-        return self.copy().set_stroke(BOX_COL, 6)
-
-
-def slots_under(bird, n, gap=0.3):
-    """A row of n slots centred under `bird`."""
-    row = VGroup(*[Slot() for _ in range(n)]).arrange(RIGHT, buff=0.3)
-    row.next_to(bird, DOWN, buff=gap)
-    return row
-
-
-def into_slot(mob, slot, fill=0.78):
-    """A copy of `mob` sized and placed to sit in `slot` (Transform into it)."""
-    target = mob.copy()
-    f = min(fill * slot.height / mob.height, fill * slot.width / mob.width)
-    target.scale(f, scale_stroke=True)
-    return target.move_to(slot)
-
-
 # -- speech bubbles ------------------------------------------------------------
 def bubble(content, tip, buff=0.3):
     """A speech bubble around `content` (already placed), its tail at point `tip`."""
@@ -127,7 +99,7 @@ GUIDE = {
     # EDIT: the line shown for each bird in the field guide
     "K": "K(x)(y) = x",
     "M": "M(x) = x(x)",
-    "D": "D(D) = X(D(D))",
+    "L": "L(x)(y) = x(y(y))",
 }
 
 
@@ -140,10 +112,7 @@ class FieldGuide(VGroup):
         title = T("Field guide", size=22, color=MUTED)
         rows = VGroup()
         for label, color, key in self.entries:
-            if key == "D":
-                icon = sage_icon().scale_to_fit_height(0.42)
-            else:
-                icon = Bird(label, color).shrink_to(0.5)
+            icon = Bird(label, color).shrink_to(0.5)
             rows.add(VGroup(icon, T(GUIDE[key], size=24)).arrange(RIGHT, buff=0.2))
         rows.arrange(DOWN, aligned_edge=LEFT, buff=0.15)
         body = VGroup(title, rows).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
@@ -245,51 +214,6 @@ def qr_code(url, size=2.6):
     return VGroup(bg, cells).scale_to_fit_height(size)
 
 
-# -- the sage box D ---------------------------------------------------------------
-def sage_icon():
-    """A small picture of the box (for the field guide and as a token)."""
-    frame = RoundedRectangle(corner_radius=0.25, width=2.4, height=1.3)
-    frame.set_stroke(BOX_COL, 5).set_fill(PANEL, 1)
-    d = T("D", size=56, color=BOX_COL, weight=BOLD).move_to(frame)
-    return VGroup(frame, d)
-
-
-class SageBox(VGroup):
-    """The box D: whatever goes in is copied by M, and the copy is handed to X.
-    D(y) = X(y(y)). Feeding D to itself gives D(D) = X(D(D))."""
-
-    def __init__(self, x_bird, width=6.2, height=2.8, **kwargs):
-        super().__init__(**kwargs)
-        frame = DashedVMobject(
-            RoundedRectangle(corner_radius=0.35, width=width, height=height),
-            num_dashes=60,
-            dashed_ratio=0.6,
-        ).set_stroke(BOX_COL, 5)
-        name = T("D", size=56, color=BOX_COL, weight=BOLD)
-        name.move_to(frame.get_corner(UL) + [0.5, -0.5, 0])
-        m = Bird("M", M_COL, height=1.35).move_to(frame.get_center() + 1.55 * LEFT)
-        x = x_bird.copy().shrink_to(1.35).move_to(frame.get_center() + 1.85 * RIGHT)
-        left = frame.get_left()
-        right = frame.get_right()
-        a_in = Arrow(left + 1.4 * LEFT, m.get_left() + 0.05 * LEFT, buff=0.1, color=FG)
-        a_mid = Arrow(m.get_right(), x.get_left(), buff=0.15, color=FG)
-        a_out = Arrow(x.get_right(), right + 0.9 * RIGHT, buff=0.1, color=FG)
-        self.frame, self.name, self.m, self.x = frame, name, m, x
-        self.a_in, self.a_mid, self.a_out = a_in, a_mid, a_out
-        self.add(frame, name, a_in, m, a_mid, x, a_out)
-
-    def token(self, height=0.6):
-        t = sage_icon()
-        return t.scale_to_fit_height(height)
-
-
-def pair(f, arg, size=40):
-    """The picture of f(arg): f, then arg in round brackets, side by side."""
-    lp = T("(", size=size)
-    rp = T(")", size=size)
-    return VGroup(f, lp, arg, rp).arrange(RIGHT, buff=0.06)
-
-
 def boxed(mob, color=BOX_COL, buff=0.12):
     return SurroundingRectangle(mob, color=color, buff=buff, corner_radius=0.08, stroke_width=4)
 
@@ -312,10 +236,9 @@ def counter(label, value_tracker, size=48):
 
 
 __all__ = [
-    "T", "F", "caption", "Slot", "slots_under", "into_slot", "bubble",
+    "T", "F", "caption", "bubble",
     "FieldGuide", "hands_up", "code_card", "error_text", "tick", "cross",
-    "padlock", "magnifier", "qr_code", "sage_icon", "SageBox", "pair", "boxed",
-    "flash_box", "counter",
+    "padlock", "magnifier", "qr_code", "boxed", "flash_box", "counter",
     # re-exported for convenience
     "Rectangle", "ORIGIN", "DL", "UR",
 ]

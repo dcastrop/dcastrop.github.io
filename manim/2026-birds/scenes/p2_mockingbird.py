@@ -1,8 +1,9 @@
 """Part 2, the Mockingbird (5:00-10:00): Mockingbird, MockingLoop, PythonCrash.
 
 EDIT (how to change this part):
-  - MockingLoop: STEP_TIMES lists how long each M(M) -> M(M) step takes;
-    the list is the speed-up. COUNT_TO is where the step counter ends.
+  - MockingLoop: STEP_TIMES lists how long each call (one Mockingbird calling
+    "M" to the other) takes after the first; the list is the speed-up.
+    COUNT_TO is where the counter ends.
   - PythonCrash: the code is a plain string; the error lines follow it.
   - Re-render one scene: make one S=MockingLoop, then make present.
 """
@@ -16,7 +17,7 @@ from birds import *  # noqa: E402,F403
 GUIDE_K = [("K", K_COL, "K")]
 GUIDE_KM = GUIDE_K + [("M", M_COL, "M")]
 
-STEP_TIMES = [1.4, 1.0] + [0.7, 0.5, 0.4, 0.3, 0.22, 0.16, 0.12, 0.09, 0.07] + [0.05] * 12  # EDIT
+STEP_TIMES = [3.3, 2.6, 2.0] + [1.4, 1.0, 0.7, 0.5, 0.35, 0.25, 0.18, 0.12, 0.09, 0.07] + [0.05] * 10  # EDIT
 COUNT_TO = 1_000_000  # EDIT
 
 
@@ -25,54 +26,37 @@ class Mockingbird(BirdSlide):
         guide = FieldGuide(GUIDE_K)
         self.add(guide)
 
-        # 1. M has one slot; whatever it hears, it calls to itself
+        # 1. M calls x's name to x, and passes x's answer on
         self.beat("- Mockingbird: copycat\n- M(x) = x(x)")
-        m = Bird("M", M_COL, height=2.6).move_to([-3.6, 0.9, 0])
-        name = T("Mockingbird", size=40, color=M_COL).next_to(m, UP, buff=0.25)
-        slot = slots_under(m, 1)
-        self.play(GrowFromCenter(m), FadeIn(name), FadeIn(slot), run_time=1.0)
-        x = Bird("x", ANY_COL, height=1.2).move_to([-6.6, 3.2, 0])
-        self.play(FadeIn(x, shift=0.3 * RIGHT), run_time=0.5)
-        self.play(Transform(x, into_slot(x, slot[0])), run_time=0.9)
+        m = Bird("M", M_COL, height=2.4).move_to([-4.2, -0.8, 0])
+        name = T("Mockingbird", size=40, color=M_COL).next_to(m, DOWN, buff=0.25)
+        x = Bird("x", ANY_COL, height=2.2).move_to([3.4, -0.8, 0]).turn_around()
+        rule = F("M(x) = x(x)", {"M": M_COL}, size=56).to_edge(UP, buff=0.5)
+        self.play(GrowFromCenter(m), FadeIn(name), GrowFromCenter(x), Write(rule), run_time=1.2)
+        tell(self, None, m, name_of(x), at=[-1.4, 1.6, 0], note="- you tell M: x")
+        tell(self, m, x, name_of(x), at=[-0.4, 1.1, 0], note="- M calls x's name to x")
+        tell(self, x, m, name_of(Bird("?", X_COL), 0.9), at=[-0.4, 1.1, 0], note="- x answers some bird")
+        say_ = caption("M calls x’s name to x, and passes x’s answer on to you.", size=32, color=MUTED)
+        ans = reply(self, m, name_of(Bird("?", X_COL), 0.9), at=[-2.2, 1.6, 0],
+                    note="- M passes it on to you", also=[FadeIn(say_)])
 
-        big_x = Bird("x", ANY_COL, height=2.2).move_to([2.6, 0.6, 0])
-        x_slot = slots_under(big_x, 1)
-        small_x = into_slot(x, x_slot[0])
-        self.play(m.speak(times=2), run_time=0.8)
-        self.play(
-            FadeIn(x_slot),
-            TransformFromCopy(x, big_x),
-            TransformFromCopy(x, small_x),
-            run_time=1.2,
-        )
-        rule = F("M(x) = x(x)", {"M": M_COL}, size=56).to_edge(DOWN, buff=1.2)
-        say = caption("M calls x’s name to x itself.", size=32, color=MUTED)
-        self.play(Write(rule), FadeIn(say), run_time=1.0)
-
-        # 2. M(K): a Kestrel that has heard K
-        self.beat("- M(K) = K(K)\n- a Kestrel, waiting")
-        self.play(FadeOut(VGroup(big_x, x_slot, small_x, say)), FadeOut(x), run_time=0.6)
-        k = Bird("K", K_COL, height=1.2).move_to([-6.6, 3.2, 0])
-        self.play(FadeIn(k, shift=0.3 * RIGHT), run_time=0.5)
-        self.play(Transform(k, into_slot(k, slot[0])), run_time=0.9)
-        big_k = Bird("K", K_COL, height=2.2).move_to([2.6, 0.6, 0])
-        k_slots = slots_under(big_k, 2)
-        small_k = into_slot(k, k_slots[0])
-        self.play(m.speak(times=2), run_time=0.8)
-        self.play(
-            FadeIn(k_slots),
-            TransformFromCopy(k, big_k),
-            TransformFromCopy(k, small_k),
-            run_time=1.2,
-        )
+        # 2. M(K): K's answer is the name of "K thinking of K"
+        self.beat("- now give M the Kestrel")
+        self.play(FadeOut(VGroup(x, ans, say_)), run_time=0.6)
+        k = Bird("K", K_COL, height=2.2).move_to([3.4, -0.8, 0]).turn_around()
+        self.play(GrowFromCenter(k), run_time=0.6)
+        tell(self, None, m, name_of(k), at=[-1.4, 1.6, 0], note="- you tell M: K")
+        tell(self, m, k, name_of(k), at=[-0.4, 1.1, 0], note="- M calls K's name to K")
+        kk = heard(k.copy(), k)  # the bird K names when it hears K
+        tell(self, k, m, name_of(kk, 1.3), at=[-0.4, 1.2, 0], note="- K answers: K thinking of K")
         mk = F("M(K) = K(K)", {"M": M_COL, "K": K_COL}, size=56).move_to(rule)
-        say = caption("A Kestrel that has heard K, waiting for one more name.", size=32, color=MUTED)
-        self.play(ReplacementTransform(rule, mk), FadeIn(say), run_time=1.0)
-        self.play(Transform(k_slots[1], k_slots[1].lit(), rate_func=there_and_back), run_time=1.2)
+        say_ = caption("M passes on K’s answer: the name of K thinking of K.", size=32, color=MUTED)
+        ans = reply(self, m, name_of(kk, 1.3), at=[-2.2, 1.6, 0],
+                    note="- M passes it on", also=[ReplacementTransform(rule, mk), FadeIn(say_)])
 
         # 3. Hands up: M(M)?
         self.beat("- Q: M(M)? vote")
-        self.play(FadeOut(VGroup(m, name, slot, k, big_k, k_slots, small_k, mk, say)), run_time=0.6)
+        self.play(FadeOut(VGroup(m, name, k, ans, mk, say_)), run_time=0.6)
         card = hands_up("What happens with M(M)?", ["it stops", "it explodes", "it never stops"])
         self.play(FadeIn(card, scale=0.9), run_time=0.6)
         self.end_scene()
@@ -83,50 +67,36 @@ class MockingLoop(BirdSlide):
         guide = FieldGuide(GUIDE_K)
         self.add(guide)
 
-        self.beat("- M hears M")
-        outer = Bird("M", M_COL, height=2.6).move_to([0, 1.0, 0])
-        slot = slots_under(outer, 1)
-        self.play(GrowFromCenter(outer), FadeIn(slot), run_time=0.8)
-        inner = Bird("M", M_COL, height=1.2).move_to([-5.5, 3.2, 0])
-        self.play(FadeIn(inner, shift=0.3 * RIGHT), run_time=0.5)
-        self.play(Transform(inner, into_slot(inner, slot[0])), run_time=0.9)
-        mm = F("M(M)", {"M": M_COL}, size=56).to_edge(DOWN, buff=1.1)
+        # You tell a Mockingbird "M"
+        self.beat("- you tell M: M")
+        a = Bird("M", M_COL, height=2.4).move_to([-3.6, -0.6, 0])
+        b = Bird("M", M_COL, height=2.4).move_to([3.6, -0.6, 0]).turn_around()
+        self.play(GrowFromCenter(a), run_time=0.6)
+        tell(self, None, a, name_of(a), at=[0.0, 2.2, 0])
+        mm = F("M(M)", {"M": M_COL}, size=56).to_edge(DOWN, buff=1.0)
         self.play(Write(mm), run_time=0.6)
 
-        steps = ValueTracker(0)
-        count = counter("steps", steps)
+        calls = ValueTracker(0)
+        count = counter("calls", calls)
         count.to_corner(UL, buff=0.5)
         self.play(FadeIn(count), run_time=0.4)
 
-        home = outer.copy()  # where the outer bird always sits
-
-        def step(rt, n):
-            """M(M) -> M(M): the bird in the slot becomes the outer bird, and a
-            copy of it goes into the slot. The picture ends exactly as it began."""
-            nonlocal outer, inner
-            new_outer = inner
-            new_inner = into_slot(inner, slot[0])
-            self.play(
-                FadeOut(outer, scale=1.15),
-                Transform(new_outer, home.copy()),
-                FadeIn(new_inner, scale=0.5),
-                run_time=rt,
-            )
-            outer, inner = new_outer, new_inner
-            steps.set_value(n)
-
-        # 1. The first step, slowly, with the rule
-        self.beat("- rule: x = M\n- same picture again")
+        # 1. The first call, slowly, with the rule: it calls "M" to a Mockingbird
+        self.beat("- calls M to a Mockingbird\n- where we started")
         why = F("M(x) = x(x),   so   M(M) = M(M)", {"M": M_COL}, size=44).move_to(mm)
-        self.play(TransformMatchingShapes(mm, why), run_time=0.8)
-        step(STEP_TIMES[0], 1)
-        self.play(flash_box(VGroup(outer, slot)))
+        self.play(TransformMatchingShapes(mm, why), GrowFromCenter(b), run_time=0.8)
+        tell(self, a, b, name_of(a), at=[0, 1.6, 0])
+        calls.set_value(1)
+        self.play(flash_box(b))
 
-        # 2. ... and again, faster and faster
-        self.beat("- faster: never changes")
-        for i, rt in enumerate(STEP_TIMES[1:], start=2):
-            step(rt, i)
-        self.play(steps.animate.set_value(COUNT_TO), run_time=3.0, rate_func=rush_into)
+        # 2. ... and back, and back, faster and faster
+        self.beat("- faster: nobody ever answers")
+        speaker, listener = b, a
+        for i, t in enumerate(STEP_TIMES[1:], start=2):
+            tell(self, speaker, listener, name_of(speaker), at=[0, 1.6, 0], speed=TELL_TIME / t)
+            speaker, listener = listener, speaker
+            calls.set_value(i)
+        self.play(calls.animate.set_value(COUNT_TO), run_time=3.0, rate_func=rush_into)
         never = caption("Same picture, forever: the smallest program that never finishes.", size=32)
         self.play(FadeOut(why), FadeIn(never), run_time=0.8)
 

@@ -41,10 +41,11 @@ CON_COL = "#F78FB3"   # Contrary (pink)
 U_COL = "#3D86C6"     # "... can't be proved" (deep blue)
 G_COL = "#7CC4F2"     # Gödel's sentence G (light blue)
 COS_COL = "#F4A259"   # the cos curve
+L_COL = "#9BC53D"     # Lark (green)
 BEAK = "#FFA94D"
 BEAK_DARK = "#E8892B"
 OUTLINE = "#151515"
-BOX_COL = "#FFD166"   # the sage box D, highlights, "hands up"
+BOX_COL = "#FFD166"   # highlights, "hands up"
 
 FONT = "Lato"
 MONO = "JetBrains Mono"
