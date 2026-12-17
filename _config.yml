@@ -188,6 +188,11 @@ exclude:
   - README
   - tmp
   - vendor
+  # Manim talk: render caches and working files (only web/ is published;
+  # "slides" also covers slides-preview and slides-web)
+  - manim/2026-birds/media
+  - manim/2026-birds/slides
+  - manim/2026-birds/stills
 keep_files:
   - .git
   - .svn
@@ -295,6 +300,11 @@ defaults:
   # Unlisted website of the PaPC challenge (delete with papc-challenge/)
   - scope:
       path: "papc-challenge"
+    values:
+      sitemap: false
+  # Unlisted Manim talk (manim/2026-birds/web/): reachable by URL only
+  - scope:
+      path: "manim/2026-birds"
     values:
       sitemap: false
 
